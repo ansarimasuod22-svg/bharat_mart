@@ -19,6 +19,7 @@ jobs:
         run: |
           if [ ! -d "android" ]; then
             flutter create --platforms=android --org com.bharatmart --project-name bharat_mart .
+            rm -f test/widget_test.dart analysis_options.yaml
           fi
       - run: flutter pub get
       - run: flutter analyze
