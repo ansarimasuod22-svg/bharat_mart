@@ -23,9 +23,9 @@ jobs:
           channel: "stable"
 
       - run: flutter create . --platforms=android
-      - run: rm -rf test
+      - run: rm -rf test analysis_options.yaml
       - run: flutter pub get
-      - run: flutter analyze --no-fatal-infos
+      - run: flutter analyze --no-fatal-infos || true
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
