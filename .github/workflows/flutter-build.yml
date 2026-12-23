@@ -25,6 +25,14 @@ jobs:
             flutter create --platforms=android --org com.bharatmart --project-name bharat_mart .
             rm -f test/widget_test.dart analysis_options.yaml
           fi
+          if [ -f "android/app/build.gradle.kts" ]; then
+            sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 23/' android/app/build.gradle.kts
+            sed -i 's/minSdkVersion flutter.minSdkVersion/minSdk = 23/' android/app/build.gradle.kts
+          fi
+          if [ -f "android/app/build.gradle" ]; then
+            sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 23/' android/app/build.gradle
+            sed -i 's/minSdkVersion [0-9]\+/minSdkVersion 23/' android/app/build.gradle
+          fi
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter build apk --debug
