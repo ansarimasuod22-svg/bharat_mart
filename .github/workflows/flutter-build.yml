@@ -1,38 +1,21 @@
-name: Bharat Mart Flutter CI
-
-on:
-  push:
-    branches: [ main ]
-  pull_request:
-    branches: [ main ]
-
-jobs:
-  build-android:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.24.0'
-          channel: 'stable'
-      - name: Generate Android scaffolding if missing
+- name: Generate Android scaffolding if missing
         run: |
           if [ ! -d "android" ]; then
             flutter create --platforms=android --org com.bharatmart --project-name bharat_mart .
             rm -f test/widget_test.dart analysis_options.yaml
           fi
-          if [ -f "android/app/build.gradle.kts" ]; then
-            sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 23/' android/app/build.gradle.kts
-            sed -i 's/minSdkVersion flutter.minSdkVersion/minSdk = 23/' android/app/build.gradle.kts
-          fi
-          if [ -f "android/app/build.gradle" ]; then
-            sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 23/' android/app/build.gradle
-            sed -i 's/minSdkVersion [0-9]\+/minSdkVersion 23/' android/app/build.gradle
-          fi
-      - run: flutter pub get
-      - run: flutter analyze
-      - run: flutter build apk --debug
+          python3 - <<'EOF'
+          import pathlib, re
+
+          for rel in ["android/app/build.gradle.kts", "android/app/build.gradle"]:
+              p = pathlib.Path(rel)
+              if not p.exists():
+                  continue
+              text = p.read_text(encoding="utf-8")
+              text = re.sub(r"(minSdk\s*=\s*)(?:flutter\.minSdkVersion|\d+)", r"\g<1>23", text)
+              text = re.sub(r"(minSdkVersion\s+)(?:flutter\.minSdkVersion|\d+)", r"\g<1>23", text)
+              p.write_text(text, encoding="utf-8")
+              for line in text.splitlines():
+                  if "minSdk" in line:
+                      print(f"{rel}: {line.strip()}")
+          EOF
