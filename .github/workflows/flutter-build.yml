@@ -24,9 +24,20 @@ jobs:
 
       - run: flutter create . --platforms=android
       - run: rm -rf test analysis_options.yaml
+      - run: |
+          GRADLE_FILE="android/app/build.gradle"
+          [ -f "android/app/build.gradle.kts" ] && GRADLE_FILE="android/app/build.gradle.kts"
+          python3 -c '
+          from pathlib import Path
+          p = Path("'"$GRADLE_FILE"'")
+          s = p.read_text()
+          if "lint {" not in s:
+              s = s.replace("android {", "android {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }", 1)
+              p.write_text(s)
+          '
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos || true
-      - run: flutter build apk --release --no-android-lint
+      - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
           name: bharat-mart-apk
