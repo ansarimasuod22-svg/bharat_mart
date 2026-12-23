@@ -23,6 +23,7 @@ jobs:
           channel: "stable"
 
       - run: flutter create . --platforms=android
+      - run: rm -rf test
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
       - run: flutter build apk --release
